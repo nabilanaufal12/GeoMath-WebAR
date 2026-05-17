@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoMath AR — Cetak Marker QR Code</title>
+  <meta name="description" content="Cetak lembar QR Code marker untuk Mode AR GeoMath AR. Gunting dan tempel di meja untuk memulai pengalaman Augmented Reality." />
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+  <div class="print-header">
+    <h1><span class="text-blue">Geo</span><span class="text-purple">Math</span> AR — Marker QR Code</h1>
+    <p>Cetak halaman ini, gunting setiap kotak, dan gunakan untuk Mode AR!</p>
+  </div>
+
+  <div class="print-instructions no-print">
+    <h3><i class="ph-bold ph-info"></i> Cara Pakai:</h3>
+    <ol>
+      <li>Klik tombol <strong>"Cetak Halaman Ini"</strong> di bawah.</li>
+      <li>Gunting setiap kotak QR Code.</li>
+      <li>Buka GeoMath AR di HP, pilih <strong>Mode AR</strong>.</li>
+      <li>Arahkan kamera HP ke QR Code — bentuk 3D akan muncul!</li>
+    </ol>
+  </div>
+
+  <div class="print-actions no-print">
+    <a class="btn-back" href="/">
+      <i class="ph-bold ph-arrow-left"></i> Kembali
+    </a>
+    <button class="btn-print" onclick="window.print()">
+      <i class="ph-bold ph-printer"></i> Cetak Halaman Ini
+    </button>
+  </div>
+
+  <div class="qr-grid" id="qr-grid">
+    <div class="loading-state" id="loading-state">
+      Membuat QR Code...
+    </div>
+  </div>
+
+  <script type="module">
+    import './src/css/print-markers.css';
+    import { generateAllQRCodes } from './src/js/qr-generator.js';
+
+    const SHAPE_COLORS = {
+      kubus: '#3B82F6',
+      balok: '#F97316',
+      prisma: '#10B981',
+      limas: '#F59E0B',
+      kerucut: '#F43F5E',
+      tabung: '#14B8A6',
+      bola: '#8B5CF6',
+    };
+
+    async function init() {
+      const grid = document.getElementById('qr-grid');
+      const loading = document.getElementById('loading-state');
+
+      try {
+        const qrCodes = await generateAllQRCodes();
+
+        // Clear loading
+        if (loading) loading.remove();
+
+        // Render each QR code card
+        for (const [shapeName, data] of Object.entries(qrCodes)) {
+          const color = SHAPE_COLORS[shapeName] || '#3B82F6';
+          const card = document.createElement('div');
+          card.className = 'qr-card';
+          card.style.borderColor = color;
+
+          card.innerHTML = `
+            <img src="${data.dataURL}" alt="QR Code untuk ${data.nama}" />
+            <div class="qr-card-name" style="color: ${color}">${data.nama}</div>
+            <div class="qr-card-formula">${data.formula}</div>
+            <div class="qr-card-hint">Scan dengan GeoMath AR</div>
+          `;
+
+          grid.appendChild(card);
+        }
+      } catch (err) {
+        console.error('Failed to generate QR codes:', err);
+        if (loading) {
+          loading.textContent = 'Gagal membuat QR Code. Coba refresh halaman.';
+        }
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,660 @@
+/* ============================================================
+   ar-ui.css — AR Viewfinder & Playful HUD
+   ============================================================ */
+
+/* ---- AR Container ---- */
+#page-ar {
+  padding: 0;
+  background: var(--color-bg-primary);
+}
+
+#ar-container {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+#ar-container video {
+  object-fit: cover;
+}
+
+/* ---- 3D Preview Container (non-AR mode) ---- */
+#preview-container {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+#preview-container canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+/* ---- Scanning Overlay ---- */
+.scanning-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-lg);
+  pointer-events: none;
+}
+
+.scanning-reticle {
+  width: 220px;
+  height: 220px;
+  position: relative;
+}
+
+.scanning-reticle::before,
+.scanning-reticle::after {
+  content: '';
+  position: absolute;
+  border: 4px solid var(--color-accent-blue);
+}
+
+.scanning-reticle::before {
+  top: 0; left: 0;
+  width: 60px; height: 60px;
+  border-right: none; border-bottom: none;
+  border-radius: 20px 0 0 0;
+}
+
+.scanning-reticle::after {
+  bottom: 0; right: 0;
+  width: 60px; height: 60px;
+  border-left: none; border-top: none;
+  border-radius: 0 0 20px 0;
+}
+
+.scanning-corner-tr,
+.scanning-corner-bl {
+  position: absolute;
+  width: 60px; height: 60px;
+  border: 4px solid var(--color-accent-blue);
+}
+
+.scanning-corner-tr {
+  top: 0; right: 0;
+  border-left: none; border-bottom: none;
+  border-radius: 0 20px 0 0;
+}
+
+.scanning-corner-bl {
+  bottom: 0; left: 0;
+  border-right: none; border-top: none;
+  border-radius: 0 0 0 20px;
+}
+
+.scanning-text {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--color-accent-blue);
+  text-align: center;
+  background: #fff;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-clay);
+}
+
+.scanning-pulse {
+  animation: scanPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes scanPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* ---- Floating HUD ---- */
+.ar-hud {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-hud);
+  pointer-events: none;
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.ar-hud > * {
+  pointer-events: auto;
+}
+
+/* ---- Top Bar ---- */
+.ar-hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: env(safe-area-inset-top, 8px);
+}
+
+.ar-hud-top-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.ar-back-btn {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-primary);
+  font-size: 1.5rem;
+}
+
+.ar-shape-badge {
+  padding: 0.5rem 1rem;
+  background: #ffffff;
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-clay);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  border: 2px solid #fff;
+}
+
+.ar-shape-badge i {
+  color: var(--color-accent-blue);
+  font-size: 1.25rem;
+}
+
+/* ---- Formula Panel ---- */
+.formula-panel {
+  position: absolute;
+  top: 80px;
+  left: var(--space-md);
+  right: var(--space-md);
+  z-index: var(--z-hud);
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(-20px) scale(0.95);
+  transition: all var(--transition-bouncy);
+  visibility: hidden;
+}
+
+.formula-panel.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  visibility: visible;
+}
+
+.formula-panel-inner {
+  padding: var(--space-md) var(--space-lg);
+  border: 4px solid #fff;
+}
+
+.formula-step-text {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--color-text-primary);
+  margin-bottom: 4px;
+}
+
+.formula-step-subtext {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+.formula-step-indicator {
+  display: flex;
+  gap: 8px;
+  margin-top: var(--space-sm);
+}
+
+.formula-step-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-bg-blue);
+  transition: all var(--transition-bouncy);
+}
+
+.formula-step-dot.active {
+  background: var(--color-accent-blue);
+  width: 24px;
+  border-radius: 5px;
+}
+
+.formula-step-dot.completed {
+  background: var(--color-accent-teal);
+}
+
+/* ---- Full Formula Card ---- */
+.formula-full-card {
+  margin-top: var(--space-md);
+  padding: var(--space-md);
+  text-align: center;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: all var(--transition-bouncy);
+  border: 2px solid #fff;
+}
+
+.formula-full-card.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.formula-full-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-accent-purple);
+  margin-bottom: 4px;
+}
+
+.formula-full-text {
+  font-size: 1.75rem;
+  font-weight: 900;
+  color: var(--color-text-primary);
+  margin-bottom: 4px;
+}
+
+.formula-full-value {
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--color-accent-teal);
+  background: var(--color-bg-teal);
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  display: inline-block;
+}
+
+/* ---- Bottom Controls ---- */
+.ar-hud-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  align-items: center;
+  padding-bottom: env(safe-area-inset-bottom, 8px);
+}
+
+.tap-hint-wrapper {
+  background: #fff;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-clay);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all var(--transition-bouncy);
+  pointer-events: none;
+}
+
+.tap-hint-wrapper:has(.tap-hint.visible) {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.tap-hint {
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--color-accent-blue);
+  text-align: center;
+}
+
+.ar-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(10px);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-clay);
+  border: 2px solid #fff;
+}
+
+.ar-control-btn {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: var(--color-text-primary);
+}
+
+.btn-primary-color {
+  background: var(--color-accent-blue);
+  color: #fff;
+  border-color: #60A5FA;
+}
+
+.ar-control-divider {
+  width: 2px;
+  height: 32px;
+  background: var(--color-bg-blue);
+  border-radius: 2px;
+}
+
+/* ---- Description Panel ---- */
+.description-panel {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-hud);
+  pointer-events: auto;
+  transform: translateY(100%);
+  transition: transform var(--transition-bouncy);
+}
+
+.description-panel.visible {
+  transform: translateY(0);
+}
+
+.description-panel-inner {
+  border-radius: 32px 32px 0 0;
+  padding: var(--space-lg);
+  padding-bottom: calc(var(--space-lg) + env(safe-area-inset-bottom, 16px));
+  max-height: 60vh;
+  overflow-y: auto;
+  border: 4px solid #fff;
+  border-bottom: none;
+}
+
+.description-handle {
+  width: 48px;
+  height: 6px;
+  background: var(--color-bg-blue);
+  border-radius: var(--radius-full);
+  margin: 0 auto var(--space-md);
+}
+
+.description-title {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-sm);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.description-title i {
+  color: var(--color-accent-blue);
+}
+
+.description-text {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  margin-bottom: var(--space-md);
+}
+
+.description-formulas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.description-formula-item {
+  padding: var(--space-md);
+  background: var(--color-bg-blue);
+  border: 2px solid #fff;
+  border-radius: var(--radius-md);
+}
+
+.description-formula-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-accent-blue);
+  margin-bottom: 2px;
+}
+
+.description-formula-text {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--color-text-primary);
+}
+
+.description-formula-desc {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin-top: 4px;
+}
+
+/* ---- Loading overlay ---- */
+.ar-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  background: var(--color-bg-primary);
+  opacity: 1;
+  transition: opacity var(--transition-base);
+}
+
+.ar-loading.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ar-loading-text {
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--color-accent-blue);
+}
+
+/* ============================================
+   AR MODE — Camera Feed & QR Scanning
+   ============================================ */
+
+/* ---- Camera video background ---- */
+#ar-camera-feed {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+#ar-camera-feed video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---- QR Reader (html5-qrcode) ---- */
+#qr-reader {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+#qr-reader video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+/* Hide the default html5-qrcode UI elements */
+#qr-reader__scan_region {
+  min-height: 100% !important;
+}
+#qr-reader__dashboard,
+#qr-reader__dashboard_section,
+#qr-reader__dashboard_section_csr,
+#qr-reader__dashboard_section_swaplink,
+#qr-reader__header_message,
+#qr-reader__status_span {
+  display: none !important;
+}
+
+#qr-reader img[alt="Info icon"],
+#qr-reader__camera_selection {
+  display: none !important;
+}
+
+/* ---- AR 3D Overlay (transparent canvas over camera) ---- */
+#ar-overlay-container {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+#ar-overlay-container canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+/* ---- Scanning Overlay for AR mode ---- */
+.ar-scan-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-lg);
+  pointer-events: none;
+}
+
+.ar-scan-reticle {
+  width: 240px;
+  height: 240px;
+  position: relative;
+  border: 3px dashed rgba(255, 255, 255, 0.4);
+  border-radius: var(--radius-lg);
+  animation: reticlePulse 2s ease-in-out infinite;
+}
+
+.ar-scan-reticle::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border: 4px solid var(--color-accent-blue);
+  border-radius: calc(var(--radius-lg) + 6px);
+  opacity: 0.6;
+  animation: reticleGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes reticlePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+@keyframes reticleGlow {
+  0% { opacity: 0.3; }
+  100% { opacity: 0.8; }
+}
+
+.ar-scan-instruction {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #fff;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  padding: 10px 20px;
+  border-radius: var(--radius-full);
+  text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+/* ---- QR Success Flash ---- */
+.ar-scan-success {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  background: rgba(16, 185, 129, 0.3);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.ar-scan-success.visible {
+  opacity: 1;
+  animation: successFlash 600ms ease-out forwards;
+}
+
+@keyframes successFlash {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---- Error Toast ---- */
+.ar-toast {
+  position: absolute;
+  bottom: 140px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  z-index: var(--z-hud);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 12px 20px;
+  background: var(--color-accent-rose);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 800;
+  border-radius: var(--radius-full);
+  box-shadow: 0 8px 20px rgba(244, 63, 94, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: all 300ms ease;
+  max-width: 90%;
+  text-align: center;
+}
+
+.ar-toast i {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.ar-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---- Menu Footer (Print Markers Link) ---- */
+.menu-footer {
+  text-align: center;
+  padding: var(--space-md) 0;
+}
+
+.print-markers-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 0.75rem 1.5rem;
+  color: var(--color-accent-blue);
+  font-weight: 800;
+  font-size: 0.875rem;
+  text-decoration: none;
+  background: var(--color-bg-blue);
+  border-radius: var(--radius-full);
+  transition: all var(--transition-base);
+}
+
+.print-markers-link:hover {
+  background: var(--color-accent-blue);
+  color: #fff;
+}
+
+.print-markers-link i {
+  font-size: 1.125rem;
+}

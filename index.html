@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GeoMath AR — Belajar Geometri yang Menyenangkan!</title>
+  <meta name="description" content="Visualisasi bangun ruang geometri berbasis Augmented Reality di browser. Lihat, sentuh, dan pahami rumus matematika secara interaktif." />
+  <meta name="theme-color" content="#F8FAFC" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  
+  <!-- Phosphor Icons for playful, clean UI -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>📏</text></svg>" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- ===== Background Decor ===== -->
+    <div class="bg-decor" id="bg-decor">
+      <div class="shape circle"></div>
+      <div class="shape triangle"></div>
+      <div class="shape square"></div>
+      <div class="shape blob"></div>
+    </div>
+
+    <!-- ===== Orientation Warning ===== -->
+    <div class="orientation-warning" id="orientation-warning">
+      <div class="phone-icon"><i class="ph-fill ph-device-mobile"></i></div>
+      <h2>Putar Layar!</h2>
+      <p>Biar belajarnya makin seru, pegang HP kamu secara tegak (portrait) ya!</p>
+    </div>
+
+    <!-- ===== PAGE 1: LANDING ===== -->
+    <section id="page-landing" class="page-section active" aria-label="Landing Page">
+      <!-- Decorative floating shapes -->
+      <div class="landing-bg-shapes"></div>
+
+      <!-- Logo -->
+      <div class="landing-logo">
+        <div class="landing-logo-icon" id="landing-logo-icon">
+          <i class="ph-fill ph-cube"></i>
+        </div>
+        <h1 class="landing-title">
+          <span class="text-blue">Geo</span><span class="text-purple">Math</span> AR
+        </h1>
+        <p class="landing-subtitle">Jelajahi dunia bangun ruang secara nyata dan menyenangkan!</p>
+      </div>
+
+      <!-- 3D Preview -->
+      <div class="landing-3d-preview" id="landing-3d-preview"></div>
+
+      <!-- Features -->
+      <div class="landing-features">
+        <div class="landing-feature">
+          <span class="landing-feature-icon"><i class="ph-bold ph-camera"></i></span>
+          <span>Web AR</span>
+        </div>
+        <div class="landing-feature">
+          <span class="landing-feature-icon"><i class="ph-bold ph-shapes"></i></span>
+          <span>7 Bangun</span>
+        </div>
+        <div class="landing-feature">
+          <span class="landing-feature-icon"><i class="ph-bold ph-hand-pointing"></i></span>
+          <span>Interaktif</span>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="landing-cta">
+        <button class="btn-primary" id="btn-start">
+          <i class="ph-bold ph-rocket-launch"></i> Mulai Belajar
+        </button>
+      </div>
+    </section>
+
+    <!-- ===== PAGE 2: SAFETY WARNING ===== -->
+    <section id="page-safety" class="page-section" aria-label="Peringatan Keselamatan">
+      <div class="safety-container">
+        <div class="safety-header">
+          <div class="safety-icon"><i class="ph-fill ph-warning-circle"></i></div>
+          <h2 class="safety-title">Info Penting!</h2>
+          <p class="safety-subtitle">Sebelum mulai main GeoMath AR:</p>
+        </div>
+
+        <div class="safety-cards">
+          <div class="safety-card">
+            <span class="safety-card-icon color-blue"><i class="ph-bold ph-map-pin"></i></span>
+            <div class="safety-card-text">
+              <h3>Tempat yang Terang</h3>
+              <p>Cari tempat yang datar dan tidak gelap ya.</p>
+            </div>
+          </div>
+          <div class="safety-card">
+            <span class="safety-card-icon color-green"><i class="ph-bold ph-eye"></i></span>
+            <div class="safety-card-text">
+              <h3>Jaga Jarak Mata</h3>
+              <p>Jangan terlalu dekat dengan layar HP.</p>
+            </div>
+          </div>
+          <div class="safety-card">
+            <span class="safety-card-icon color-yellow"><i class="ph-bold ph-person-simple-walk"></i></span>
+            <div class="safety-card-text">
+              <h3>Jangan Berjalan</h3>
+              <p>Tetap di tempat saat sedang melihat AR.</p>
+            </div>
+          </div>
+          <div class="safety-card">
+            <span class="safety-card-icon color-purple"><i class="ph-bold ph-printer"></i></span>
+            <div class="safety-card-text">
+              <h3>Pakai Kertas Marker</h3>
+              <p>Print marker-nya, atau gunakan Mode Preview.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="safety-cta">
+          <button class="btn-primary" id="btn-safety-continue">
+            <i class="ph-bold ph-check-circle"></i> Oke, Aku Paham!
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE 3: MENU ===== -->
+    <section id="page-menu" class="page-section" aria-label="Pilih Bangun Ruang">
+      <div class="menu-container">
+        <div class="menu-header">
+          <h2 class="menu-title">Pilih <span class="text-orange">Bangun Ruang</span></h2>
+          <p class="menu-subtitle">Sentuh untuk mulai menjelajah!</p>
+        </div>
+
+        <!-- Mode Toggle -->
+        <div class="mode-toggle" id="mode-toggle">
+          <button class="mode-toggle-btn active" data-mode="preview" id="btn-mode-preview">
+            <i class="ph-bold ph-game-controller"></i> Preview 3D
+          </button>
+          <button class="mode-toggle-btn" data-mode="ar" id="btn-mode-ar">
+            <i class="ph-bold ph-camera-plus"></i> Mode AR
+          </button>
+        </div>
+
+        <!-- Shape Grid (dynamically populated) -->
+        <div class="shape-grid" id="shape-grid"></div>
+
+        <!-- Print markers link -->
+        <div class="menu-footer">
+          <a href="/print-markers.html" target="_blank" class="print-markers-link" id="link-print-markers">
+            <i class="ph-bold ph-printer"></i> Cetak Marker QR Code untuk Mode AR
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE 4: AR / PREVIEW ===== -->
+    <section id="page-ar" class="page-section" aria-label="AR Viewfinder">
+      
+      <!-- Loading -->
+      <div class="ar-loading" id="ar-loading">
+        <div class="loader-bounce">
+          <div class="bounce1"></div>
+          <div class="bounce2"></div>
+          <div class="bounce3"></div>
+        </div>
+        <span class="ar-loading-text">Sedang menyiapkan bentuk 3D...</span>
+      </div>
+
+      <!-- AR Camera Feed (video background for AR mode) -->
+      <div id="ar-camera-feed" style="display:none;">
+        <video id="ar-video" autoplay playsinline muted></video>
+      </div>
+
+      <!-- QR Code Reader (used by html5-qrcode) -->
+      <div id="qr-reader" style="display:none;"></div>
+
+      <!-- AR 3D Overlay Container (transparent canvas over camera) -->
+      <div id="ar-overlay-container" style="display:none;"></div>
+
+      <!-- AR Camera Container (legacy, kept for compatibility) -->
+      <div id="ar-container"></div>
+
+      <!-- 3D Preview Container (non-AR) -->
+      <div id="preview-container"></div>
+
+      <!-- Scanning overlay -->
+      <div class="scanning-overlay" id="scanning-overlay" style="display:none;">
+        <div class="scanning-reticle">
+          <div class="scanning-corner-tr"></div>
+          <div class="scanning-corner-bl"></div>
+        </div>
+        <span class="scanning-text scanning-pulse">Arahkan kamera ke gambar marker...</span>
+      </div>
+
+      <!-- Floating HUD -->
+      <div class="ar-hud" id="ar-hud">
+        <!-- Top bar -->
+        <div class="ar-hud-top">
+          <div class="ar-hud-top-left">
+            <button class="ar-back-btn btn-clay" id="btn-ar-back" aria-label="Kembali">
+              <i class="ph-bold ph-caret-left"></i>
+            </button>
+            <div class="ar-shape-badge" id="ar-shape-badge">
+              <i class="ph-fill ph-cube"></i>
+              <span id="ar-shape-name">Kubus</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom controls -->
+        <div class="ar-hud-bottom">
+          <div class="tap-hint-wrapper">
+            <span class="tap-hint" id="tap-hint">Sentuh bentuknya untuk membuka jaring-jaring!</span>
+          </div>
+          <div class="ar-controls">
+            <button class="ar-control-btn btn-clay" id="btn-rotate-left" aria-label="Rotasi Kiri">
+              <i class="ph-bold ph-arrow-u-up-left"></i>
+            </button>
+            <button class="ar-control-btn btn-clay" id="btn-rotate-right" aria-label="Rotasi Kanan">
+              <i class="ph-bold ph-arrow-u-up-right"></i>
+            </button>
+            <div class="ar-control-divider"></div>
+            <button class="ar-control-btn btn-clay btn-primary-color" id="btn-unfold" aria-label="Buka/Tutup Jaring-jaring">
+              <i class="ph-bold ph-arrows-out"></i>
+            </button>
+            <div class="ar-control-divider"></div>
+            <button class="ar-control-btn btn-clay" id="btn-description" aria-label="Rumus">
+              <i class="ph-bold ph-book-open-text"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formula Panel -->
+      <div class="formula-panel" id="formula-panel">
+        <div class="formula-panel-inner card-clay">
+          <div class="formula-step-text" id="formula-step-text"></div>
+          <div class="formula-step-subtext" id="formula-step-subtext"></div>
+          <div class="formula-step-indicator" id="formula-step-indicator"></div>
+          <div class="formula-full-card card-clay-inset" id="formula-full-card">
+            <div class="formula-full-label" id="formula-full-label"></div>
+            <div class="formula-full-text" id="formula-full-text"></div>
+            <div class="formula-full-value" id="formula-full-value"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Description Panel -->
+      <div class="description-panel" id="description-panel">
+        <div class="description-panel-inner card-clay">
+          <div class="description-handle"></div>
+          <h3 class="description-title" id="desc-title"></h3>
+          <p class="description-text" id="desc-text"></p>
+          <div class="description-formulas" id="desc-formulas"></div>
+        </div>
+      </div>
+
+      <!-- QR Scan Error Toast -->
+      <div class="ar-toast" id="ar-toast">
+        <i class="ph-bold ph-warning-circle"></i>
+        <span id="ar-toast-text"></span>
+      </div>
+    </section>
+
+  </div>
+
+  <script type="module" src="/src/js/main.js"></script>
+</body>
+</html>

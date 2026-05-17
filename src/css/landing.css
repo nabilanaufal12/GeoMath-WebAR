@@ -1,0 +1,118 @@
+/* ============================================================
+   landing.css — Playful Landing Page
+   ============================================================ */
+
+#page-landing {
+  padding: var(--space-xl);
+  text-align: center;
+  gap: var(--space-xl);
+}
+
+/* ---- Logo area ---- */
+.landing-logo {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.landing-logo-icon {
+  width: 120px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg-primary);
+  border-radius: 40px;
+  box-shadow: var(--shadow-clay);
+  border: 4px solid #ffffff;
+  font-size: 4rem;
+  color: var(--color-accent-blue);
+  position: relative;
+  animation: logoPulse 3s cubic-bezier(0.47, 1.64, 0.41, 0.8) infinite;
+}
+
+@keyframes logoPulse {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.05) rotate(5deg); }
+}
+
+/* ---- Title ---- */
+.landing-title {
+  font-size: 3rem;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-shadow: 2px 2px 0px #fff;
+}
+
+.landing-subtitle {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  max-width: 340px;
+  line-height: 1.5;
+}
+
+/* ---- Features strip ---- */
+.landing-features {
+  display: flex;
+  gap: var(--space-lg);
+  flex-wrap: wrap;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(10px);
+  padding: 1rem 1.5rem;
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-clay-inset);
+}
+
+.landing-feature {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.landing-feature-icon {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg-blue);
+  color: var(--color-accent-blue);
+  border-radius: 50%;
+  font-size: 1.25rem;
+}
+
+/* ---- CTA ---- */
+.landing-cta {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  margin-top: 1rem;
+}
+
+/* ---- Canvas container for 3D preview ---- */
+.landing-3d-preview {
+  width: 220px;
+  height: 220px;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1));
+}
+
+.landing-3d-preview canvas {
+  width: 100%;
+  height: 100%;
+}

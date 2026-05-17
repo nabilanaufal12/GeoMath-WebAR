@@ -1,0 +1,125 @@
+/* ============================================================
+   safety.css — Playful Safety Warning Page
+   ============================================================ */
+
+#page-safety {
+  padding: var(--space-xl);
+  text-align: center;
+}
+
+.safety-container {
+  max-width: 480px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+/* ---- Header ---- */
+.safety-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.safety-icon {
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg-amber);
+  color: var(--color-accent-amber);
+  border-radius: var(--radius-full);
+  font-size: 3rem;
+  margin-bottom: var(--space-sm);
+  animation: bounceWarning 2s infinite cubic-bezier(0.47, 1.64, 0.41, 0.8);
+}
+
+@keyframes bounceWarning {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.safety-title {
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--color-accent-amber);
+}
+
+.safety-subtitle {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+/* ---- Safety Cards ---- */
+.safety-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 100%;
+}
+
+.safety-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  background: #ffffff;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-clay);
+  text-align: left;
+  border: 2px solid transparent;
+  transition: all var(--transition-base);
+}
+
+.safety-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-accent-amber);
+}
+
+.safety-card-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.safety-card-text h3 {
+  font-size: 1.125rem;
+  font-weight: 800;
+  margin-bottom: 2px;
+  color: var(--color-text-primary);
+}
+
+.safety-card-text p {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+/* ---- CTA ---- */
+.safety-cta {
+  width: 100%;
+  margin-top: var(--space-sm);
+}
+
+.safety-cta .btn-primary {
+  width: 100%;
+  padding: 1.25rem;
+  font-size: 1.25rem;
+  background: var(--color-accent-green);
+  box-shadow: 0 8px 0 #059669, 0 15px 20px rgba(16, 185, 129, 0.4);
+}
+
+.safety-cta .btn-primary:active {
+  box-shadow: 0 0px 0 #059669, 0 5px 10px rgba(16, 185, 129, 0.4);
+}

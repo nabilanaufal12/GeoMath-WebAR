@@ -1,0 +1,244 @@
+/* ============================================================
+   print-markers.css — Printable QR code marker sheet
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+:root {
+  --color-blue: #3B82F6;
+  --color-purple: #8B5CF6;
+  --color-text: #1E293B;
+  --color-text-muted: #64748B;
+  --color-bg: #F8FAFC;
+  --font-main: 'Nunito', sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-main);
+  color: var(--color-text);
+  background: var(--color-bg);
+  min-height: 100vh;
+  padding: 2rem;
+}
+
+/* ---- Header ---- */
+.print-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.print-header h1 {
+  font-size: 2rem;
+  font-weight: 900;
+}
+
+.print-header h1 .text-blue { color: var(--color-blue); }
+.print-header h1 .text-purple { color: var(--color-purple); }
+
+.print-header p {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  margin-top: 0.5rem;
+}
+
+.print-instructions {
+  background: #EFF6FF;
+  border: 2px solid #BFDBFE;
+  border-radius: 16px;
+  padding: 1rem 1.5rem;
+  margin: 1.5rem auto;
+  max-width: 600px;
+  text-align: left;
+}
+
+.print-instructions h3 {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--color-blue);
+  margin-bottom: 0.5rem;
+}
+
+.print-instructions ol {
+  padding-left: 1.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  line-height: 1.8;
+}
+
+/* ---- Print Button ---- */
+.print-actions {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.btn-print {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 2rem;
+  background: var(--color-blue);
+  color: #fff;
+  font-family: var(--font-main);
+  font-weight: 800;
+  font-size: 1.125rem;
+  border: none;
+  border-radius: 9999px;
+  cursor: pointer;
+  box-shadow: 0 6px 0 #2563EB, 0 12px 20px rgba(59, 130, 246, 0.3);
+  transition: all 150ms ease;
+}
+
+.btn-print:active {
+  transform: translateY(6px);
+  box-shadow: 0 0 0 #2563EB, 0 4px 10px rgba(59, 130, 246, 0.3);
+}
+
+.btn-print i {
+  font-size: 1.5rem;
+}
+
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  background: #fff;
+  color: var(--color-text);
+  font-family: var(--font-main);
+  font-weight: 700;
+  font-size: 1rem;
+  border: 2px solid #E2E8F0;
+  border-radius: 9999px;
+  cursor: pointer;
+  margin-right: 1rem;
+  transition: all 150ms ease;
+}
+
+.btn-back:hover {
+  background: #F1F5F9;
+}
+
+/* ---- QR Grid ---- */
+.qr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.qr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.5rem 1rem;
+  background: #ffffff;
+  border: 3px solid;
+  border-radius: 24px;
+  text-align: center;
+  gap: 0.75rem;
+  page-break-inside: avoid;
+}
+
+.qr-card canvas,
+.qr-card img {
+  width: 180px;
+  height: 180px;
+  border-radius: 12px;
+}
+
+.qr-card-name {
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+.qr-card-formula {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  background: var(--color-bg);
+  padding: 4px 12px;
+  border-radius: 9999px;
+}
+
+.qr-card-hint {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #94A3B8;
+  font-style: italic;
+}
+
+/* ---- Last card centering ---- */
+.qr-grid > .qr-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  max-width: 350px;
+  justify-self: center;
+}
+
+/* ---- Loading ---- */
+.loading-state {
+  text-align: center;
+  padding: 3rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-blue);
+}
+
+/* ============================================
+   PRINT STYLES
+   ============================================ */
+@media print {
+  body {
+    background: white;
+    padding: 0.5cm;
+  }
+
+  .print-actions,
+  .print-instructions,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-header {
+    margin-bottom: 1rem;
+  }
+
+  .print-header h1 {
+    font-size: 1.5rem;
+    color: #000 !important;
+  }
+
+  .print-header h1 .text-blue,
+  .print-header h1 .text-purple {
+    color: #000 !important;
+  }
+
+  .print-header p {
+    color: #666;
+    font-size: 0.875rem;
+  }
+
+  .qr-grid {
+    gap: 1rem;
+  }
+
+  .qr-card {
+    border-width: 2px;
+    padding: 1rem 0.5rem;
+    border-radius: 12px;
+  }
+
+  .qr-card canvas,
+  .qr-card img {
+    width: 150px;
+    height: 150px;
+  }
+}
