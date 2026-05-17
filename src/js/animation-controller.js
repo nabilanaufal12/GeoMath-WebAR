@@ -1,6 +1,19 @@
 // ============================================================
 // animation-controller.js — GSAP-driven unfold/fold animations
 // ============================================================
+//
+// For box-like shapes (kubus, balok), uses the hierarchical
+// pivot group system. Each pivot is pre-positioned on the hinge
+// edge, so we only animate .rotation — NO position tweens.
+//
+// Unfold sequence:
+//   1. Front pivot  → rotation.x = -π/2  (falls forward)
+//   2. Back pivot   → rotation.x = +π/2  (falls backward)
+//      ↳ Top (chained inside back) travels with it
+//   3. Left pivot   → rotation.z = +π/2  (falls left)
+//   4. Right pivot  → rotation.z = -π/2  (falls right)
+//   5. Top pivot    → rotation.x = -π/2  (unfolds from back)
+// ============================================================
 
 import * as THREE from 'three';
 import gsap from 'gsap';
@@ -14,7 +27,7 @@ const EASING = 'power4.inOut';  // easeInOutQuart equivalent
  */
 export function unfoldShape(shapeGroup) {
   return new Promise((resolve) => {
-    const { faces, faceOrder, shapeName } = shapeGroup.userData;
+    const { faces, faceOrder, shapeName, pivots } = shapeGroup.userData;
     if (!faces || !faceOrder) { resolve(); return; }
 
     const tl = gsap.timeline({
@@ -28,7 +41,7 @@ export function unfoldShape(shapeGroup) {
     switch (shapeName) {
       case 'kubus':
       case 'balok':
-        unfoldBoxLike(tl, faces, faceOrder, shapeGroup);
+        unfoldBoxLike(tl, pivots);
         break;
       case 'prisma':
         unfoldPrisma(tl, faces, shapeGroup);
@@ -56,7 +69,7 @@ export function unfoldShape(shapeGroup) {
  */
 export function foldShape(shapeGroup) {
   return new Promise((resolve) => {
-    const { faces } = shapeGroup.userData;
+    const { faces, shapeName, pivots } = shapeGroup.userData;
     if (!faces) { resolve(); return; }
 
     const tl = gsap.timeline({
@@ -66,35 +79,13 @@ export function foldShape(shapeGroup) {
       }
     });
 
-    // Reverse all faces back to original position
-    Object.values(faces).forEach((face, i) => {
-      const orig = face.userData;
-      tl.to(face.position, {
-        x: orig.originalPosition.x,
-        y: orig.originalPosition.y,
-        z: orig.originalPosition.z,
-        duration: UNFOLD_DURATION,
-        ease: EASING,
-      }, i * STAGGER_DELAY);
-
-      tl.to(face.rotation, {
-        x: orig.originalRotation.x,
-        y: orig.originalRotation.y,
-        z: orig.originalRotation.z,
-        duration: UNFOLD_DURATION,
-        ease: EASING,
-      }, i * STAGGER_DELAY);
-
-      if (orig.originalScale) {
-        tl.to(face.scale, {
-          x: orig.originalScale.x,
-          y: orig.originalScale.y,
-          z: orig.originalScale.z,
-          duration: UNFOLD_DURATION,
-          ease: EASING,
-        }, i * STAGGER_DELAY);
-      }
-    });
+    // Box-like shapes: fold pivots back to rotation 0
+    if (shapeName === 'kubus' || shapeName === 'balok') {
+      foldBoxLike(tl, pivots);
+    } else {
+      // For non-box shapes, restore original transforms
+      foldGeneric(tl, faces);
+    }
   });
 }
 
@@ -161,68 +152,155 @@ export function resetHighlight(shapeGroup) {
   });
 }
 
-// ========================
-// Shape-specific unfolders
-// ========================
+// ============================================================
+// BOX-LIKE UNFOLD/FOLD (Kubus & Balok)
+// ============================================================
+// Pure rotation-only. No position calculations needed because
+// each pivot group is already placed on the hinge edge.
+// ============================================================
 
-function unfoldBoxLike(tl, faces, faceOrder, group) {
-  // Box-like shapes: rotate faces outward from bottom
-  const size = group.userData.size || 2;
-  const dims = group.userData.dimensions || {};
-  const ht = (dims.t || size) / 2;
-  const hp = (dims.p || size) / 2;
-  const hl = (dims.l || size) / 2;
-  const baseY = group.position.y - ht;
+/**
+ * Unfold a box-like shape by rotating its pivot groups
+ * Sequence: Front → Back (carries Top along) → Left → Right → Top unfolds from Back
+ */
+function unfoldBoxLike(tl, pivots) {
+  if (!pivots) return;
 
-  // Front: rotate forward around bottom edge
-  if (faces.front) {
-    tl.to(faces.front.rotation, { x: -Math.PI / 2, duration: UNFOLD_DURATION, ease: EASING }, 0);
-    tl.to(faces.front.position, {
-      y: baseY - group.position.y,
-      z: hl + ht,
-      duration: UNFOLD_DURATION, ease: EASING
+  // 1) Front: rotate forward (around X axis, negative = falls toward +Z)
+  if (pivots.front) {
+    tl.to(pivots.front.rotation, {
+      x: -Math.PI / 2,
+      duration: UNFOLD_DURATION,
+      ease: EASING,
     }, 0);
   }
 
-  // Back: rotate backward
-  if (faces.back) {
-    tl.to(faces.back.rotation, { x: Math.PI / 2, y: Math.PI, duration: UNFOLD_DURATION, ease: EASING }, STAGGER_DELAY);
-    tl.to(faces.back.position, {
-      y: baseY - group.position.y,
-      z: -(hl + ht),
-      duration: UNFOLD_DURATION, ease: EASING
+  // 2) Back: rotate backward (around X axis, positive = falls toward -Z)
+  //    The Top face is a child of Back, so it travels along automatically!
+  if (pivots.back) {
+    tl.to(pivots.back.rotation, {
+      x: Math.PI / 2,
+      duration: UNFOLD_DURATION,
+      ease: EASING,
     }, STAGGER_DELAY);
   }
 
-  // Left: rotate left
-  if (faces.left) {
-    tl.to(faces.left.rotation, { z: -Math.PI / 2, y: -Math.PI / 2, duration: UNFOLD_DURATION, ease: EASING }, STAGGER_DELAY * 2);
-    tl.to(faces.left.position, {
-      y: baseY - group.position.y,
-      x: -(hp + ht),
-      duration: UNFOLD_DURATION, ease: EASING
+  // 3) Left: rotate left (around Z axis, positive = falls toward -X)
+  if (pivots.left) {
+    tl.to(pivots.left.rotation, {
+      z: Math.PI / 2,
+      duration: UNFOLD_DURATION,
+      ease: EASING,
     }, STAGGER_DELAY * 2);
   }
 
-  // Right: rotate right
-  if (faces.right) {
-    tl.to(faces.right.rotation, { z: Math.PI / 2, y: Math.PI / 2, duration: UNFOLD_DURATION, ease: EASING }, STAGGER_DELAY * 3);
-    tl.to(faces.right.position, {
-      y: baseY - group.position.y,
-      x: hp + ht,
-      duration: UNFOLD_DURATION, ease: EASING
+  // 4) Right: rotate right (around Z axis, negative = falls toward +X)
+  if (pivots.right) {
+    tl.to(pivots.right.rotation, {
+      z: -Math.PI / 2,
+      duration: UNFOLD_DURATION,
+      ease: EASING,
     }, STAGGER_DELAY * 3);
   }
 
-  // Top: flip flat behind the back face
-  if (faces.top) {
-    tl.to(faces.top.rotation, { x: -Math.PI / 2, duration: UNFOLD_DURATION, ease: EASING }, STAGGER_DELAY * 4);
-    tl.to(faces.top.position, {
-      y: baseY - group.position.y,
-      z: -(hl + ht * 2 + (dims.l || size) / 2),
-      duration: UNFOLD_DURATION, ease: EASING
+  // 5) Top: unfold from back face (chained pivot)
+  //    After back has fallen flat, top unfolds further flat
+  if (pivots.top) {
+    tl.to(pivots.top.rotation, {
+      x: -Math.PI / 2,
+      duration: UNFOLD_DURATION,
+      ease: EASING,
     }, STAGGER_DELAY * 4);
   }
+}
+
+/**
+ * Fold a box-like shape back by resetting all pivot rotations to 0
+ * Reverse order: Top → Right → Left → Back → Front
+ */
+function foldBoxLike(tl, pivots) {
+  if (!pivots) return;
+
+  // Fold in reverse order for natural visual
+  if (pivots.top) {
+    tl.to(pivots.top.rotation, {
+      x: 0,
+      duration: UNFOLD_DURATION,
+      ease: EASING,
+    }, 0);
+  }
+
+  if (pivots.right) {
+    tl.to(pivots.right.rotation, {
+      z: 0,
+      duration: UNFOLD_DURATION,
+      ease: EASING,
+    }, STAGGER_DELAY);
+  }
+
+  if (pivots.left) {
+    tl.to(pivots.left.rotation, {
+      z: 0,
+      duration: UNFOLD_DURATION,
+      ease: EASING,
+    }, STAGGER_DELAY * 2);
+  }
+
+  if (pivots.back) {
+    tl.to(pivots.back.rotation, {
+      x: 0,
+      duration: UNFOLD_DURATION,
+      ease: EASING,
+    }, STAGGER_DELAY * 3);
+  }
+
+  if (pivots.front) {
+    tl.to(pivots.front.rotation, {
+      x: 0,
+      duration: UNFOLD_DURATION,
+      ease: EASING,
+    }, STAGGER_DELAY * 4);
+  }
+}
+
+// ============================================================
+// NON-BOX SHAPES (unchanged logic, uses position + rotation)
+// ============================================================
+
+/**
+ * Generic fold-back for non-box shapes (restores original transforms)
+ */
+function foldGeneric(tl, faces) {
+  Object.values(faces).forEach((face, i) => {
+    const orig = face.userData;
+    if (!orig.originalPosition) return;
+
+    tl.to(face.position, {
+      x: orig.originalPosition.x,
+      y: orig.originalPosition.y,
+      z: orig.originalPosition.z,
+      duration: UNFOLD_DURATION,
+      ease: EASING,
+    }, i * STAGGER_DELAY);
+
+    tl.to(face.rotation, {
+      x: orig.originalRotation.x,
+      y: orig.originalRotation.y,
+      z: orig.originalRotation.z,
+      duration: UNFOLD_DURATION,
+      ease: EASING,
+    }, i * STAGGER_DELAY);
+
+    if (orig.originalScale) {
+      tl.to(face.scale, {
+        x: orig.originalScale.x,
+        y: orig.originalScale.y,
+        z: orig.originalScale.z,
+        duration: UNFOLD_DURATION,
+        ease: EASING,
+      }, i * STAGGER_DELAY);
+    }
+  });
 }
 
 function unfoldPrisma(tl, faces, group) {

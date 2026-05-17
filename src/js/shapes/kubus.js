@@ -1,104 +1,116 @@
 // ============================================================
-// shapes/kubus.js — Programmatic Cube (6 faces)
+// shapes/kubus.js — Cube with hierarchical pivot/hinge groups
+// ============================================================
+//
+// Architecture:
+//   mainGroup (y = half, positions cube above grid)
+//   ├── faces.bottom (static base, flat on XZ plane)
+//   ├── pivots.front (Group at front edge of base)
+//   │   └── faces.front (mesh, local offset upward)
+//   ├── pivots.back (Group at back edge of base)
+//   │   ├── faces.back (mesh, local offset upward)
+//   │   └── pivots.top (Group at top edge of back face) ← CHAINED
+//   │       └── faces.top (mesh, local offset outward)
+//   ├── pivots.left (Group at left edge of base)
+//   │   └── faces.left (mesh, local offset upward)
+//   └── pivots.right (Group at right edge of base)
+//       └── faces.right (mesh, local offset upward)
+//
+// Unfold = rotate each pivot's .rotation.x or .rotation.z by ±π/2.
+// No position tweens needed. Edges stay perfectly locked.
 // ============================================================
 
 import * as THREE from 'three';
-import { createShapeMaterial, FACE_COLORS } from './shape-utils.js';
+import { createShapeMaterial, addEdges, FACE_COLORS } from './shape-utils.js';
 
 /**
- * Create a Kubus (Cube) shape group with separable faces for unfold
+ * Create a Kubus (Cube) with proper hinge pivots for cardboard-style unfolding
  * @param {number} size - side length
- * @returns {THREE.Group} with userData.faces for animation
+ * @returns {THREE.Group}
  */
 export function createKubus(size = 2) {
   const group = new THREE.Group();
   group.userData.shapeName = 'kubus';
   group.userData.isUnfolded = false;
-  const half = size / 2;
-
-  // Create 6 faces as separate planes
-  const faces = {};
-
-  // Bottom (alas) — stays in place
-  faces.bottom = createFace(size, size, FACE_COLORS.bottom);
-  faces.bottom.position.set(0, -half, 0);
-  faces.bottom.rotation.x = -Math.PI / 2;
-  faces.bottom.userData.pivotAxis = 'x';
-  faces.bottom.userData.isBase = true;
-
-  // Front
-  faces.front = createFace(size, size, FACE_COLORS.front);
-  faces.front.position.set(0, 0, half);
-  faces.front.userData.pivotAxis = 'x';
-  faces.front.userData.unfoldRotation = Math.PI / 2;
-  faces.front.userData.pivotY = -half;
-  faces.front.userData.pivotZ = half;
-
-  // Back
-  faces.back = createFace(size, size, FACE_COLORS.back);
-  faces.back.position.set(0, 0, -half);
-  faces.back.rotation.y = Math.PI;
-  faces.back.userData.pivotAxis = 'x';
-  faces.back.userData.unfoldRotation = -Math.PI / 2;
-  faces.back.userData.pivotY = -half;
-  faces.back.userData.pivotZ = -half;
-
-  // Left
-  faces.left = createFace(size, size, FACE_COLORS.left);
-  faces.left.position.set(-half, 0, 0);
-  faces.left.rotation.y = -Math.PI / 2;
-  faces.left.userData.pivotAxis = 'z';
-  faces.left.userData.unfoldRotation = Math.PI / 2;
-  faces.left.userData.pivotY = -half;
-  faces.left.userData.pivotX = -half;
-
-  // Right
-  faces.right = createFace(size, size, FACE_COLORS.right);
-  faces.right.position.set(half, 0, 0);
-  faces.right.rotation.y = Math.PI / 2;
-  faces.right.userData.pivotAxis = 'z';
-  faces.right.userData.unfoldRotation = -Math.PI / 2;
-  faces.right.userData.pivotY = -half;
-  faces.right.userData.pivotX = half;
-
-  // Top
-  faces.top = createFace(size, size, FACE_COLORS.top);
-  faces.top.position.set(0, half, 0);
-  faces.top.rotation.x = Math.PI / 2;
-  faces.top.userData.pivotAxis = 'x';
-  faces.top.userData.unfoldRotation = Math.PI / 2;
-  faces.top.userData.pivotY = half;
-  faces.top.userData.pivotZ = -half;
-  faces.top.userData.dependsOn = 'back';
-
-  // Store original transforms
-  Object.values(faces).forEach(face => {
-    face.userData.originalPosition = face.position.clone();
-    face.userData.originalRotation = face.rotation.clone();
-  });
-
-  // Add edges for wireframe effect
-  Object.values(faces).forEach(face => {
-    const edges = new THREE.EdgesGeometry(face.geometry);
-    const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({
-      color: 0xffffff,
-      transparent: true,
-      opacity: 0.15,
-    }));
-    face.add(line);
-    group.add(face);
-  });
-
-  group.userData.faces = faces;
-  group.userData.faceOrder = ['front', 'back', 'left', 'right', 'top'];
   group.userData.size = size;
+  group.userData.shapeType = 'box'; // tells animation-controller which unfolder to use
 
-  // Center the group vertically
+  const half = size / 2;
+  const faces = {};
+  const pivots = {};
+
+  // ─── Bottom (alas) ─── stays flat, no pivot needed ───
+  faces.bottom = createFace(size, size, FACE_COLORS.bottom);
+  faces.bottom.rotation.x = -Math.PI / 2;  // lay flat on XZ
+  faces.bottom.position.y = -half;
+  faces.bottom.userData.isBase = true;
+  group.add(faces.bottom);
+
+  // ─── Front face ─── hinge at front edge of base ───
+  pivots.front = new THREE.Group();
+  pivots.front.position.set(0, -half, half); // front edge of bottom
+  faces.front = createFace(size, size, FACE_COLORS.front);
+  faces.front.position.set(0, half, 0);      // local: rises upward from hinge
+  addEdges(faces.front);
+  pivots.front.add(faces.front);
+  group.add(pivots.front);
+
+  // ─── Back face ─── hinge at back edge of base ───
+  pivots.back = new THREE.Group();
+  pivots.back.position.set(0, -half, -half); // back edge of bottom
+  faces.back = createFace(size, size, FACE_COLORS.back);
+  faces.back.position.set(0, half, 0);       // local: rises upward from hinge
+  addEdges(faces.back);
+  pivots.back.add(faces.back);
+
+  //   ─── Top face ─── CHAINED inside back pivot ───
+  //   Hinge sits at the top edge of the back face (local coords)
+  pivots.top = new THREE.Group();
+  pivots.top.position.set(0, size, 0); // top edge of back face (local)
+  faces.top = createFace(size, size, FACE_COLORS.top);
+  faces.top.position.set(0, 0, -half); // local: extends inward toward center
+  faces.top.rotation.x = Math.PI / 2;  // initially perpendicular = forms the top
+  addEdges(faces.top);
+  pivots.top.add(faces.top);
+  pivots.back.add(pivots.top);         // ← top is child of back
+
+  group.add(pivots.back);
+
+  // ─── Left face ─── hinge at left edge of base ───
+  pivots.left = new THREE.Group();
+  pivots.left.position.set(-half, -half, 0); // left edge of bottom
+  faces.left = createFace(size, size, FACE_COLORS.left);
+  faces.left.position.set(0, half, 0);        // local: rises upward from hinge
+  faces.left.rotation.y = -Math.PI / 2;       // face inward
+  addEdges(faces.left);
+  pivots.left.add(faces.left);
+  group.add(pivots.left);
+
+  // ─── Right face ─── hinge at right edge of base ───
+  pivots.right = new THREE.Group();
+  pivots.right.position.set(half, -half, 0);  // right edge of bottom
+  faces.right = createFace(size, size, FACE_COLORS.right);
+  faces.right.position.set(0, half, 0);        // local: rises upward from hinge
+  faces.right.rotation.y = Math.PI / 2;        // face inward
+  addEdges(faces.right);
+  pivots.right.add(faces.right);
+  group.add(pivots.right);
+
+  // ─── Add edges to bottom face (done last since it's not in a pivot) ───
+  addEdges(faces.bottom);
+
+  // ─── Store references ───
+  group.userData.faces = faces;
+  group.userData.pivots = pivots;
+  group.userData.faceOrder = ['front', 'back', 'left', 'right', 'top'];
+
+  // Center the group so the bottom sits on y = 0
   group.position.y = half;
 
   return group;
 }
 
+// ── Helper ──
 function createFace(width, height, color) {
   const geometry = new THREE.PlaneGeometry(width, height);
   const material = createShapeMaterial(color);
