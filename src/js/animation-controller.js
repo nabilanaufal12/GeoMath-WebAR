@@ -17,6 +17,7 @@
 
 import * as THREE from 'three';
 import gsap from 'gsap';
+import { playSound } from './audio-manager.js';
 
 const UNFOLD_DURATION = 0.6;     // seconds per face
 const STAGGER_DELAY = 0.15;     // seconds between faces
@@ -165,6 +166,7 @@ export function resetHighlight(shapeGroup) {
  */
 function unfoldBoxLike(tl, pivots) {
   if (!pivots) return;
+  playSound('unfold');
 
   // 1) Front: rotate forward (around X axis, negative = falls toward +Z)
   if (pivots.front) {
@@ -220,6 +222,7 @@ function unfoldBoxLike(tl, pivots) {
  */
 function foldBoxLike(tl, pivots) {
   if (!pivots) return;
+  playSound('unfold');
 
   // Fold in reverse order for natural visual
   if (pivots.top) {

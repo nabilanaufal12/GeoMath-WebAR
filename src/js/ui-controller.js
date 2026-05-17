@@ -4,10 +4,13 @@
 
 import { FORMULA_DATA, SHAPE_ORDER } from './formula-data.js';
 import { formatNumber, $ } from './utils.js';
+import { playSound, speakText } from './audio-manager.js';
 
 // Current state
 let currentStep = 0;
 let totalSteps = 0;
+
+export const getCurrentStep = () => currentStep;
 
 /**
  * Navigate between page sections
@@ -116,6 +119,10 @@ export function showFormulaStep(shapeName, stepIndex) {
   // Update text
   textEl.textContent = step.text;
   subEl.textContent = step.subText || '';
+  
+  // Play SFX and TTS
+  playSound('pop');
+  speakText(`${step.text}. ${step.subText || ''}`);
 
   // Update step indicator dots
   if (indicator) {
@@ -229,3 +236,71 @@ export function hideLoading() {
   const loading = document.getElementById('ar-loading');
   if (loading) loading.classList.add('hidden');
 }
+
+/**
+ * Toggle dimension panel
+ */
+export function toggleDimensionPanel(shapeName, onDimensionChange) {
+  const panel = document.getElementById('dimension-panel');
+  if (!panel) return;
+
+  const isVisible = panel.classList.contains('visible');
+  
+  if (isVisible) {
+    panel.classList.remove('visible');
+    return;
+  }
+
+  // Populate sliders
+  buildDimensionSliders(shapeName, onDimensionChange);
+  panel.classList.add('visible');
+}
+
+/**
+ * Hide dimension panel
+ */
+export function hideDimensionPanel() {
+  const panel = document.getElementById('dimension-panel');
+  if (panel) panel.classList.remove('visible');
+}
+
+/**
+ * Build dynamic dimension sliders based on shape
+ */
+export function buildDimensionSliders(shapeName, onChange) {
+  const container = document.getElementById('dimension-sliders-container');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const data = FORMULA_DATA[shapeName];
+  if (!data || !data.dimensi) return;
+
+  Object.entries(data.dimensi).forEach(([key, val]) => {
+    const label = data.dimensiLabels?.[key] || key;
+    
+    const group = document.createElement('div');
+    group.className = 'slider-group';
+    
+    const row = document.createElement('div');
+    row.className = 'slider-label-row';
+    row.innerHTML = `<span>${label} (${key})</span> <span class="slider-val" id="val-${key}">${val}</span>`;
+    
+    const input = document.createElement('input');
+    input.type = 'range';
+    input.min = '1';
+    input.max = '10';
+    input.step = '0.5';
+    input.value = val;
+    
+    input.addEventListener('input', (e) => {
+      const newVal = parseFloat(e.target.value);
+      document.getElementById(`val-${key}`).textContent = newVal;
+      onChange(key, newVal);
+    });
+
+    group.appendChild(row);
+    group.appendChild(input);
+    container.appendChild(group);
+  });
+}
+

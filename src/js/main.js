@@ -19,9 +19,14 @@ import {
   navigateTo, buildShapeGrid, updateARHud,
   showFormulaStep, hideFormulaPanel,
   toggleDescriptionPanel, hideDescriptionPanel,
-  showLoading, hideLoading
+  showLoading, hideLoading,
+  toggleDimensionPanel, hideDimensionPanel,
+  getCurrentStep
 } from './ui-controller.js';
 import { initScanner, startScanning, stopScanning } from './qr-scanner.js';
+import { initAudio, setTTSEnabled, speakText } from './audio-manager.js';
+import { initQuizManager, toggleQuizPanel, hideQuizPanel } from './quiz-manager.js';
+import { initGestures } from './gesture-controller.js';
 import { delay } from './utils.js';
 
 // ========================
@@ -40,12 +45,23 @@ const state = {
   miniScenes: [],            // Card preview scenes
   autoRotateId: null,
   toastTimeout: null,        // Toast auto-hide timer
+  isRealWorldMode: false,    // Texture toggle state
+  isAudioEnabled: false,     // TTS / SFX state
 };
 
 // ========================
 // Initialize
 // ========================
 document.addEventListener('DOMContentLoaded', () => {
+  initAudio();
+  initQuizManager();
+  
+  // Initialize touch gestures on the AR/Preview container
+  const arContainer = document.getElementById('page-ar');
+  if (arContainer) {
+    initGestures(arContainer, () => state.currentShapeGroup);
+  }
+
   initLanding();
   initSafety();
   initMenu();
@@ -214,8 +230,22 @@ function cleanupPreview() {
   state.currentShapeGroup = null;
   state.isUnfolded = false;
   state.isAnimating = false;
+  state.isRealWorldMode = false;
+  
+  const btnTex = document.getElementById('btn-texture-toggle');
+  if (btnTex) btnTex.classList.remove('btn-primary-color');
+
+  const btnAudio = document.getElementById('btn-audio-toggle');
+  if (btnAudio) {
+    btnAudio.classList.remove('btn-primary-color');
+    btnAudio.innerHTML = '<i class="ph-bold ph-speaker-slash"></i>';
+  }
+  
+  setTTSEnabled(false);
+  
   hideFormulaPanel();
   hideDescriptionPanel();
+  hideQuizPanel();
 }
 
 // ========================
@@ -441,8 +471,23 @@ function cleanupAR() {
   state.currentShapeGroup = null;
   state.isUnfolded = false;
   state.isAnimating = false;
+  state.isRealWorldMode = false;
+  
+  const btnTex = document.getElementById('btn-texture-toggle');
+  if (btnTex) btnTex.classList.remove('btn-primary-color');
+
+  const btnAudio = document.getElementById('btn-audio-toggle');
+  if (btnAudio) {
+    btnAudio.classList.remove('btn-primary-color');
+    btnAudio.innerHTML = '<i class="ph-bold ph-speaker-slash"></i>';
+  }
+  
+  setTTSEnabled(false);
+  
   hideFormulaPanel();
   hideDescriptionPanel();
+  hideDimensionPanel();
+  hideQuizPanel();
 }
 
 // ========================
@@ -576,6 +621,113 @@ function initARControls() {
   if (btnUnfold) {
     btnUnfold.addEventListener('click', () => {
       handleObjectTap();
+    });
+  }
+
+  // Dimension Panel Toggle
+  const btnDimension = document.getElementById('btn-dimension-toggle');
+  const btnCloseDimension = document.getElementById('btn-close-dimension');
+  
+  const handleDimensionChange = (dimKey, val) => {
+    if (!state.currentShape || !state.currentShapeGroup) return;
+    
+    const data = FORMULA_DATA[state.currentShape];
+    if (data && data.dimensi) {
+      data.dimensi[dimKey] = val; // update the central formula store
+      
+      // Update 3D Geometry
+      if (typeof state.currentShapeGroup.updateDimensions === 'function') {
+        if (state.currentShape === 'balok') {
+          state.currentShapeGroup.updateDimensions(data.dimensi.p, data.dimensi.l, data.dimensi.t);
+        }
+        // other shapes can be handled here as well...
+      }
+      
+      // Refresh Formula Panel if visible
+      const formulaPanel = document.getElementById('formula-panel');
+      if (formulaPanel && formulaPanel.classList.contains('visible')) {
+        // use a small timeout to let the DOM settle before re-rendering text
+        setTimeout(() => {
+          showFormulaStep(state.currentShape, getCurrentStep());
+        }, 10);
+      }
+    }
+  };
+
+  if (btnDimension) {
+    btnDimension.addEventListener('click', () => {
+      if (state.currentShape) {
+        toggleDimensionPanel(state.currentShape, handleDimensionChange);
+      }
+    });
+  }
+  
+  if (btnCloseDimension) {
+    btnCloseDimension.addEventListener('click', () => {
+      hideDimensionPanel();
+    });
+  }
+
+  // Texture Toggle button
+  const btnTexture = document.getElementById('btn-texture-toggle');
+  if (btnTexture) {
+    btnTexture.addEventListener('click', () => {
+      if (!state.currentShapeGroup) return;
+      
+      state.isRealWorldMode = !state.isRealWorldMode;
+      
+      // Update UI button state
+      if (state.isRealWorldMode) {
+        btnTexture.classList.add('btn-primary-color');
+      } else {
+        btnTexture.classList.remove('btn-primary-color');
+      }
+      
+      // Toggle texture on 3D object
+      if (typeof state.currentShapeGroup.toggleRealWorldMode === 'function') {
+        state.currentShapeGroup.toggleRealWorldMode(state.isRealWorldMode);
+      } else {
+        showToast("Texture dunia nyata belum tersedia untuk bentuk ini.");
+        state.isRealWorldMode = false;
+        btnTexture.classList.remove('btn-primary-color');
+      }
+    });
+  }
+
+  // Audio Toggle button
+  const btnAudio = document.getElementById('btn-audio-toggle');
+  if (btnAudio) {
+    btnAudio.addEventListener('click', () => {
+      state.isAudioEnabled = !state.isAudioEnabled;
+      setTTSEnabled(state.isAudioEnabled);
+      
+      if (state.isAudioEnabled) {
+        btnAudio.classList.add('btn-primary-color');
+        btnAudio.innerHTML = '<i class="ph-bold ph-speaker-high"></i>';
+        
+        // If there's an active step, read it out right away
+        const formulaPanel = document.getElementById('formula-panel');
+        if (formulaPanel && formulaPanel.classList.contains('visible') && state.currentShape) {
+          const data = FORMULA_DATA[state.currentShape];
+          if (data && data.animationSteps && data.animationSteps[state.currentStep]) {
+            const step = data.animationSteps[state.currentStep];
+            speakText(`${step.text}. ${step.subText || ''}`);
+          }
+        }
+      } else {
+        btnAudio.classList.remove('btn-primary-color');
+        btnAudio.innerHTML = '<i class="ph-bold ph-speaker-slash"></i>';
+      }
+    });
+  }
+
+  // Quiz Toggle button
+  const btnQuiz = document.getElementById('btn-quiz-toggle');
+  if (btnQuiz) {
+    btnQuiz.addEventListener('click', () => {
+      if (state.currentShape && state.currentShapeGroup) {
+        toggleQuizPanel(state.currentShape, state.currentShapeGroup);
+      }
     });
   }
 

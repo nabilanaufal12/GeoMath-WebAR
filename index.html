@@ -12,6 +12,9 @@
   <!-- Phosphor Icons for playful, clean UI -->
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>📏</text></svg>" />
 </head>
 <body>
@@ -224,9 +227,57 @@
               <i class="ph-bold ph-arrows-out"></i>
             </button>
             <div class="ar-control-divider"></div>
+            <button class="ar-control-btn btn-clay" id="btn-dimension-toggle" aria-label="Ubah Ukuran">
+              <i class="ph-bold ph-sliders"></i>
+            </button>
+            <div class="ar-control-divider"></div>
+            <button class="ar-control-btn btn-clay" id="btn-texture-toggle" aria-label="Texture Asli">
+              <i class="ph-bold ph-image"></i>
+            </button>
+            <div class="ar-control-divider"></div>
+            <button class="ar-control-btn btn-clay" id="btn-quiz-toggle" aria-label="Kuis">
+              <i class="ph-bold ph-game-controller"></i>
+            </button>
+            <div class="ar-control-divider"></div>
+            <button class="ar-control-btn btn-clay" id="btn-audio-toggle" aria-label="Suara TTS">
+              <i class="ph-bold ph-speaker-slash"></i>
+            </button>
+            <div class="ar-control-divider"></div>
             <button class="ar-control-btn btn-clay" id="btn-description" aria-label="Rumus">
               <i class="ph-bold ph-book-open-text"></i>
             </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dimension Panel -->
+      <div class="dimension-panel" id="dimension-panel">
+        <div class="dimension-panel-inner card-clay">
+          <div class="dimension-header">
+            <h3>Atur Ukuran</h3>
+            <button id="btn-close-dimension" class="btn-icon"><i class="ph-bold ph-x"></i></button>
+          </div>
+          <div id="dimension-sliders-container" class="dimension-sliders-container">
+            <!-- Sliders will be injected here by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz Panel -->
+      <div class="quiz-panel" id="quiz-panel">
+        <div class="quiz-panel-inner card-clay">
+          <div class="quiz-header">
+            <h3><i class="ph-bold ph-game-controller"></i> Kuis Geometri</h3>
+            <button id="btn-close-quiz" class="btn-icon"><i class="ph-bold ph-x"></i></button>
+          </div>
+          <div class="quiz-content">
+            <p id="quiz-question-text" class="quiz-question">Berapa volume bangun ini?</p>
+            <div class="quiz-input-group">
+              <input type="number" id="quiz-input-answer" class="quiz-input" placeholder="Jawaban kamu..." />
+              <span id="quiz-unit-label" class="quiz-unit">cm³</span>
+            </div>
+            <button id="btn-submit-quiz" class="btn-primary clay-btn quiz-submit-btn">Jawab</button>
+            <div id="quiz-feedback" class="quiz-feedback"></div>
           </div>
         </div>
       </div>

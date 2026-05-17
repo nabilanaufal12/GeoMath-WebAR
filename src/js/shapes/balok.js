@@ -37,84 +37,110 @@ export function createBalok(p = 2.5, l = 1.5, t = 2) {
   group.userData.shapeType = 'box';
   group.userData.dimensions = { p, l, t };
 
-  const hp = p / 2; // half panjang
-  const hl = l / 2; // half lebar
-  const ht = t / 2; // half tinggi
   const faces = {};
   const pivots = {};
 
-  // ─── Bottom (alas) ─── p × l, static ───
-  faces.bottom = makeFace(p, l, FACE_COLORS.bottom);
+  // ─── Initialize empty meshes and pivots ───
+  faces.bottom = makeFace(1, 1, FACE_COLORS.bottom);
   faces.bottom.rotation.x = -Math.PI / 2;
-  faces.bottom.position.y = -ht;
   faces.bottom.userData.isBase = true;
   group.add(faces.bottom);
 
-  // ─── Front ─── p × t, hinge at front edge (z = +hl) ───
   pivots.front = new THREE.Group();
-  pivots.front.position.set(0, -ht, hl);
-  faces.front = makeFace(p, t, FACE_COLORS.front);
-  faces.front.position.set(0, ht, 0); // local: half-height up from hinge
-  addEdges(faces.front);
+  faces.front = makeFace(1, 1, FACE_COLORS.front);
   pivots.front.add(faces.front);
   group.add(pivots.front);
 
-  // ─── Back ─── p × t, hinge at back edge (z = -hl) ───
   pivots.back = new THREE.Group();
-  pivots.back.position.set(0, -ht, -hl);
-  faces.back = makeFace(p, t, FACE_COLORS.back);
-  faces.back.position.set(0, ht, 0);
-  addEdges(faces.back);
+  faces.back = makeFace(1, 1, FACE_COLORS.back);
   pivots.back.add(faces.back);
-
-  //   ─── Top ─── p × l, CHAINED inside back pivot ───
-  //   Hinge at top edge of back face
+  
   pivots.top = new THREE.Group();
-  pivots.top.position.set(0, t, 0); // top edge of back face (local)
-  faces.top = makeFace(p, l, FACE_COLORS.top);
-  faces.top.position.set(0, 0, -hl);  // extends inward (local -Z)
-  faces.top.rotation.x = Math.PI / 2;  // perpendicular = forms top
-  addEdges(faces.top);
+  faces.top = makeFace(1, 1, FACE_COLORS.top);
+  faces.top.rotation.x = Math.PI / 2;
   pivots.top.add(faces.top);
-  pivots.back.add(pivots.top);
-
+  pivots.back.add(pivots.top); // Chained
   group.add(pivots.back);
 
-  // ─── Left ─── l × t, hinge at left edge (x = -hp) ───
   pivots.left = new THREE.Group();
-  pivots.left.position.set(-hp, -ht, 0);
-  faces.left = makeFace(l, t, FACE_COLORS.left);
-  faces.left.position.set(0, ht, 0);
+  faces.left = makeFace(1, 1, FACE_COLORS.left);
   faces.left.rotation.y = -Math.PI / 2;
-  addEdges(faces.left);
   pivots.left.add(faces.left);
   group.add(pivots.left);
 
-  // ─── Right ─── l × t, hinge at right edge (x = +hp) ───
   pivots.right = new THREE.Group();
-  pivots.right.position.set(hp, -ht, 0);
-  faces.right = makeFace(l, t, FACE_COLORS.right);
-  faces.right.position.set(0, ht, 0);
+  faces.right = makeFace(1, 1, FACE_COLORS.right);
   faces.right.rotation.y = Math.PI / 2;
-  addEdges(faces.right);
   pivots.right.add(faces.right);
   group.add(pivots.right);
-
-  // Edges for bottom (not in a pivot)
-  addEdges(faces.bottom);
 
   // Store references
   group.userData.faces = faces;
   group.userData.pivots = pivots;
   group.userData.faceOrder = ['front', 'back', 'left', 'right', 'top'];
 
-  // Center vertically
-  group.position.y = ht;
+  /**
+   * Update the dimensions of the balok dynamically
+   */
+  group.updateDimensions = function(newP, newL, newT) {
+    p = newP; l = newL; t = newT;
+    const hp = p / 2;
+    const hl = l / 2;
+    const ht = t / 2;
+    group.userData.dimensions = { p, l, t };
+
+    // Update Bottom
+    replaceGeometry(faces.bottom, p, l);
+    faces.bottom.position.y = -ht;
+
+    // Update Front
+    replaceGeometry(faces.front, p, t);
+    pivots.front.position.set(0, -ht, hl);
+    faces.front.position.set(0, ht, 0);
+
+    // Update Back
+    replaceGeometry(faces.back, p, t);
+    pivots.back.position.set(0, -ht, -hl);
+    faces.back.position.set(0, ht, 0);
+
+    // Update Top
+    replaceGeometry(faces.top, p, l);
+    pivots.top.position.set(0, t, 0);
+    faces.top.position.set(0, 0, -hl);
+
+    // Update Left
+    replaceGeometry(faces.left, l, t);
+    pivots.left.position.set(-hp, -ht, 0);
+    faces.left.position.set(0, ht, 0);
+
+    // Update Right
+    replaceGeometry(faces.right, l, t);
+    pivots.right.position.set(hp, -ht, 0);
+    faces.right.position.set(0, ht, 0);
+
+    // Update Edges
+    Object.values(faces).forEach(f => {
+      // Remove old edges
+      const oldEdges = f.children.filter(c => c.type === 'LineSegments');
+      oldEdges.forEach(edge => {
+        edge.geometry.dispose();
+        edge.material.dispose();
+        f.remove(edge);
+      });
+      // Add new edges
+      addEdges(f);
+    });
+
+    group.position.y = ht;
+  };
+
+  // Apply initial dimensions
+  group.updateDimensions(p, l, t);
 
   return group;
 }
 
-// ── Helper ──
+// ── Helpers ──
 function makeFace(w, h, color) {
   const geo = new THREE.PlaneGeometry(w, h);
   const mat = createShapeMaterial(color);
@@ -122,4 +148,9 @@ function makeFace(w, h, color) {
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   return mesh;
+}
+
+function replaceGeometry(mesh, w, h) {
+  mesh.geometry.dispose();
+  mesh.geometry = new THREE.PlaneGeometry(w, h);
 }
